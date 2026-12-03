@@ -34,7 +34,6 @@ service/
 | Component     | Port  | Used by                              |
 |---------------|-------|--------------------------------------|
 | PostgreSQL ×7 | 5433–5439 | One dedicated DB per service     |
-| Redis         | 6379  | Chat WebSocket layer                 |
 | Kafka         | 9092  | Async events between services        |
 | Elasticsearch | 9200  | Search service indexing              |
 
@@ -42,21 +41,36 @@ service/
 
 ## Quick Start
 
+**Prerequisites:** Docker & Docker Compose, plus Node.js & npm (for the frontend).
+
 ```bash
 # 1. Clone and enter the project
 cd microservices
 
-# 2. Copy and configure environment (edit each .env in each service folder)
+# 2. Configure environment (if .env files don't exist yet, copy .env.example to .env in each service folder)
 #    At minimum set JWT_SECRET to the same value in all services
 
-# 3. Start everything
+# 3. Start all backend services & databases (migrations run automatically)
 docker-compose up --build
 
-# 4. Create a superuser (user-service)
+# 4. Verify the gateway and all services are healthy (in a new terminal)
+curl http://localhost:8000/health/
+for port in 8001 8002 8003 8004 8005 8006 8007 8008; do
+  curl -s http://localhost:$port/health/ && echo
+done
+
+# 5. (Optional) Create an admin superuser (user-service)
 docker-compose exec user-service python manage.py createsuperuser
+
+# 6. Start the frontend (in a new terminal)
+cd frontend
+npm install
+npm run dev
 ```
 
-All APIs are available through the gateway at **http://localhost:8000**
+- **Frontend:** http://localhost:5173 (proxies `/api` to the gateway)
+- **API Gateway:** http://localhost:8000 (all APIs are available here)
+- **Stop backend:** `docker-compose down` (add `-v` to also remove database volumes)
 
 ---
 
